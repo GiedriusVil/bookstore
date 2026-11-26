@@ -1,0 +1,299 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-11-26T00:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v10.0.0",
+  "resources": [
+    {
+      "_id": "wrk_bookstore",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "Bookstore",
+      "description": "Bookstore demo API (no auth requests)",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_bookstore",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://localhost:8080",
+        "token": "PASTE_USER_JWT_HERE",
+        "admin_token": "PASTE_ADMIN_JWT_HERE",
+        "book_id": 1,
+        "cart_id": 1,
+        "shipping_option_id": 2,
+        "user_id": 1
+      }
+    },
+    {
+      "_id": "fld_books",
+      "_type": "request_group",
+      "parentId": "wrk_bookstore",
+      "name": "Books",
+      "metaSortKey": -998
+    },
+    {
+      "_id": "req_01",
+      "_type": "request",
+      "parentId": "fld_books",
+      "name": "List books",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/books",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -997
+    },
+    {
+      "_id": "req_02",
+      "_type": "request",
+      "parentId": "fld_books",
+      "name": "Get book",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/books/{{ _.book_id }}",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -996
+    },
+    {
+      "_id": "req_03",
+      "_type": "request",
+      "parentId": "fld_books",
+      "name": "Create book (ADMIN)",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/books",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.admin_token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"title\": \"Domain-Driven Design\",\n  \"author\": \"Eric Evans\",\n  \"price\": 55.0\n}"
+      },
+      "metaSortKey": -995
+    },
+    {
+      "_id": "fld_ship",
+      "_type": "request_group",
+      "parentId": "wrk_bookstore",
+      "name": "Shipping options",
+      "metaSortKey": -994
+    },
+    {
+      "_id": "req_04",
+      "_type": "request",
+      "parentId": "fld_ship",
+      "name": "List shipping options",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/shipping-options",
+      "headers": [],
+      "parameters": [],
+      "authentication": {},
+      "metaSortKey": -993
+    },
+    {
+      "_id": "fld_cart",
+      "_type": "request_group",
+      "parentId": "wrk_bookstore",
+      "name": "Cart (USER token)",
+      "metaSortKey": -992
+    },
+    {
+      "_id": "req_05",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Create cart",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/carts",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -991
+    },
+    {
+      "_id": "req_06",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Get cart",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -990
+    },
+    {
+      "_id": "req_07",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Add item",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}/items",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"bookId\": 1,\n  \"quantity\": 2\n}"
+      },
+      "metaSortKey": -989
+    },
+    {
+      "_id": "req_08",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Update item quantity",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}/items/{{ _.book_id }}",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"quantity\": 3\n}"
+      },
+      "metaSortKey": -988
+    },
+    {
+      "_id": "req_09",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Remove item",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}/items/{{ _.book_id }}",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "metaSortKey": -987
+    },
+    {
+      "_id": "req_10",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Set shipping",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}/shipping",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"shippingOptionId\": 2\n}"
+      },
+      "metaSortKey": -986
+    },
+    {
+      "_id": "req_11",
+      "_type": "request",
+      "parentId": "fld_cart",
+      "name": "Pay",
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/carts/{{ _.cart_id }}/payment",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"cardNumber\": \"4111111111111111\"\n}"
+      },
+      "metaSortKey": -985
+    },
+    {
+      "_id": "fld_users",
+      "_type": "request_group",
+      "parentId": "wrk_bookstore",
+      "name": "Users (ADMIN token)",
+      "metaSortKey": -984
+    },
+    {
+      "_id": "req_12",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "List users",
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/users",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.admin_token }}"
+      },
+      "metaSortKey": -983
+    },
+    {
+      "_id": "req_13",
+      "_type": "request",
+      "parentId": "fld_users",
+      "name": "Change user role",
+      "method": "PUT",
+      "url": "{{ _.base_url }}/api/users/{{ _.user_id }}/role",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.admin_token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"role\": \"ADMIN\"\n}"
+      },
+      "metaSortKey": -982
+    }
+  ]
+}

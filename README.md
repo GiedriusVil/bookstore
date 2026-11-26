@@ -114,6 +114,12 @@ curl -X PUT  localhost:8080/api/carts/1/shipping -H "$AUTH" -H 'Content-Type: ap
 curl -X POST localhost:8080/api/carts/1/payment -H "$AUTH" -H 'Content-Type: application/json' -d '{"cardNumber":"4111111111111111"}'
 ```
 
+## Insomnia collection
+
+Import [`insomnia/bookstore-insomnia.json`](insomnia/bookstore-insomnia.json) in Insomnia (Application > Import). It has requests for books, shipping options, carts and admin user management, but no register/login requests.
+
+Get a token yourself (see the example flow above, or log in as the admin), then paste it into the base environment: `token` for a normal user and `admin_token` for the admin. The same environment holds `base_url`, `book_id`, `cart_id`, `shipping_option_id` and `user_id`, which the requests use.
+
 ## Project layout
 
 - `Entities`, `Repositories`, `Dtos`: JPA entities, Spring Data repositories and request/response records, each in one file.
