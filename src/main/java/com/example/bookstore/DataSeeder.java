@@ -1,28 +1,50 @@
 package com.example.bookstore;
 
+import com.example.bookstore.Entities.AppUser;
 import com.example.bookstore.Entities.Book;
+import com.example.bookstore.Entities.Role;
 import com.example.bookstore.Entities.ShippingOption;
 import com.example.bookstore.Repositories.BookRepository;
 import com.example.bookstore.Repositories.ShippingOptionRepository;
+import com.example.bookstore.Repositories.UserRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
-/** Inserts sample books and shipping options on first start (empty tables only). */
+/** Inserts the admin account, sample books and shipping options on first start (only if missing). */
 @Component
 public class DataSeeder implements CommandLineRunner {
 
     private final BookRepository books;
     private final ShippingOptionRepository shippingOptions;
+    private final UserRepository users;
+    private final PasswordEncoder encoder;
+    private final String adminEmail;
+    private final String adminPassword;
 
-    public DataSeeder(BookRepository books, ShippingOptionRepository shippingOptions) {
+    public DataSeeder(BookRepository books, ShippingOptionRepository shippingOptions, UserRepository users,
+                      PasswordEncoder encoder, @Value("${app.admin.email}") String adminEmail,
+                      @Value("${app.admin.password}") String adminPassword) {
         this.books = books;
         this.shippingOptions = shippingOptions;
+        this.users = users;
+        this.encoder = encoder;
+        this.adminEmail = adminEmail;
+        this.adminPassword = adminPassword;
     }
 
     @Override
     public void run(String... args) {
+        if (users.findByEmail(adminEmail).isEmpty()) {
+            AppUser admin = new AppUser();
+            admin.email = adminEmail;
+            admin.passwordHash = encoder.encode(adminPassword);
+            admin.role = Role.ADMIN;
+            users.save(admin);
+        }
         if (books.count() == 0) {
             books.save(book("Effective Java", "Joshua Bloch", "45.00"));
             books.save(book("Clean Code", "Robert C. Martin", "39.90"));

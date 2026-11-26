@@ -5,9 +5,12 @@ import com.example.bookstore.Repositories.BookRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -15,12 +18,14 @@ import java.util.Optional;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(BookController.class)
+@WebMvcTest(value = BookController.class, properties = "app.jwt.secret=test-secret-test-secret-test-secret-123")
+@Import(SecurityConfig.class)
 class BookControllerTest {
 
     @Autowired
@@ -28,6 +33,10 @@ class BookControllerTest {
 
     @MockitoBean
     BookRepository books;
+
+    private static RequestPostProcessor admin() {
+        return jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"));
+    }
 
     private static Book book(long id) {
         Book b = new Book();
@@ -67,7 +76,7 @@ class BookControllerTest {
     void createBook() throws Exception {
         when(books.save(any(Book.class))).thenReturn(book(1));
 
-        mvc.perform(post("/api/books")
+        mvc.perform(post("/api/books").with(admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"Clean Code","author":"Robert C. Martin","price":39.90}"""))
@@ -77,10 +86,28 @@ class BookControllerTest {
 
     @Test
     void createInvalidBookReturns400() throws Exception {
-        mvc.perform(post("/api/books")
+        mvc.perform(post("/api/books").with(admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"","author":"X","price":1}"""))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createBookAsUserReturns403() throws Exception {
+        mvc.perform(post("/api/books").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_USER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"X","author":"Y","price":1}"""))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void createBookWithoutTokenReturns401() throws Exception {
+        mvc.perform(post("/api/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"X","author":"Y","price":1}"""))
+                .andExpect(status().isUnauthorized());
     }
 }

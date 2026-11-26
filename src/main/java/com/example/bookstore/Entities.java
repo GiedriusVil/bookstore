@@ -1,12 +1,16 @@
 package com.example.bookstore;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -17,6 +21,24 @@ import java.util.List;
 public final class Entities {
 
     private Entities() {
+    }
+
+    public enum Role {
+        USER, ADMIN
+    }
+
+    @Entity
+    @Table(name = "app_user")
+    public static class AppUser {
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        public Long id;
+        @Column(unique = true, nullable = false)
+        public String email;
+        @Column(nullable = false)
+        public String passwordHash;
+        @Enumerated(EnumType.STRING)
+        public Role role = Role.USER;
     }
 
     @Entity
@@ -43,6 +65,7 @@ public final class Entities {
         @Id
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         public Long id;
+        public Long userId; // owner, taken from the authenticated JWT
         public String status = "OPEN"; // OPEN or PAID
         @ManyToOne
         public ShippingOption shippingOption;
@@ -68,6 +91,7 @@ public final class Entities {
         @GeneratedValue(strategy = GenerationType.IDENTITY)
         public Long id;
         public Long cartId;
+        public Long userId;
         public BigDecimal amount;
         public String cardLast4;
         public String status;

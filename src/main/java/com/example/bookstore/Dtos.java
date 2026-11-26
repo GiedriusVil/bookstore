@@ -1,6 +1,8 @@
 package com.example.bookstore;
 
+import com.example.bookstore.Entities.Role;
 import com.example.bookstore.Entities.ShippingOption;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -13,6 +15,23 @@ import java.util.List;
 public final class Dtos {
 
     private Dtos() {
+    }
+
+    public record RegisterRequest(@NotBlank @Email String email,
+                                  @NotBlank @Size(min = 6, max = 72) String password) {
+    }
+
+    public record LoginRequest(@NotBlank String email, @NotBlank String password) {
+    }
+
+    public record RoleRequest(@NotNull Role role) {
+    }
+
+    public record TokenResponse(String token, String tokenType, long expiresInSeconds,
+                                Long userId, String email, Role role) {
+    }
+
+    public record UserResponse(Long id, String email, Role role) {
     }
 
     public record BookRequest(@NotBlank String title,
@@ -36,6 +55,7 @@ public final class Dtos {
     }
 
     public record CartResponse(Long id,
+                               Long userId,
                                String status,
                                List<ItemResponse> items,
                                ShippingOption shippingOption,
@@ -44,6 +64,7 @@ public final class Dtos {
                                BigDecimal total) {
     }
 
-    public record PaymentResponse(Long paymentId, Long cartId, BigDecimal amount, String cardLast4, String status) {
+    public record PaymentResponse(Long paymentId, Long cartId, Long userId, BigDecimal amount, String cardLast4,
+                                  String status) {
     }
 }
